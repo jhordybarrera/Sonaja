@@ -13,4 +13,6 @@
     <string name="cd_instrument_canvas">Instrumento %1$s. Toca o sacude para sonar</string>
     <string name="cd_page_indicator">Instrumento %1$d de %2$d: %3$s</string>
     <string name="hint_gesture">Sacude o toca</string>
+    <string name="watermark_store_version">v%1$s</string>
+    <string name="watermark_manual_version">v0.0 · Manual</string>
 </resources>

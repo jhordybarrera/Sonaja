@@ -2,6 +2,7 @@ package com.example
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
 import android.media.AudioManager
 import android.os.Build
@@ -73,6 +74,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -393,7 +395,24 @@ fun SonajaStageScreen(
       modifier =
         Modifier.align(Alignment.BottomCenter)
           .navigationBarsPadding()
-          .padding(bottom = 24.dp),
+          .padding(bottom = 32.dp),
+    )
+
+    val versionWatermark = remember(context) { resolveAppVersionWatermark(context) }
+    Text(
+      text = versionWatermark,
+      style =
+        MaterialTheme.typography.labelMedium.copy(
+          fontSize = 11.sp,
+          letterSpacing = 0.8.sp,
+        ),
+      color = MistSilver.copy(alpha = 0.28f),
+      textAlign = TextAlign.Center,
+      modifier =
+        Modifier.align(Alignment.BottomCenter)
+          .navigationBarsPadding()
+          .padding(bottom = 10.dp)
+          .testTag("version_watermark"),
     )
   }
 }
@@ -473,4 +492,50 @@ private fun triggerPercussionVibration(context: Context, intensity: Float) {
     @Suppress("DEPRECATION")
     vibrator.vibrate(15L)
   }
+}
+
+private val STORE_INSTALLER_PACKAGES =
+  setOf(
+    "com.android.vending",
+    "com.sec.android.app.samsungapps",
+    "com.amazon.venezia",
+    "com.huawei.appmarket",
+    "com.xiaomi.mipicks",
+  )
+
+internal fun resolveAppVersionWatermark(
+  context: Context,
+  isDebugBuild: Boolean = BuildConfig.DEBUG,
+): String {
+  val pm = context.packageManager
+  val installerPackage =
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        pm.getInstallSourceInfo(context.packageName).installingPackageName
+      } else {
+        @Suppress("DEPRECATION")
+        pm.getInstallerPackageName(context.packageName)
+      }
+    } catch (_: Exception) {
+      null
+    }
+
+  val isStoreInstall = !isDebugBuild && installerPackage in STORE_INSTALLER_PACKAGES
+  if (!isStoreInstall) {
+    return context.getString(R.string.watermark_manual_version)
+  }
+
+  val storeVersion =
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        pm.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0)).versionName
+      } else {
+        @Suppress("DEPRECATION")
+        pm.getPackageInfo(context.packageName, 0).versionName
+      }
+    } catch (_: Exception) {
+      null
+    }?.takeIf { it.isNotBlank() } ?: BuildConfig.VERSION_NAME
+
+  return context.getString(R.string.watermark_store_version, storeVersion)
 }
