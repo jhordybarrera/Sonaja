@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Sonaja</string>
+    <string name="instrument_pandereta">Pandereta de Tapas</string>
+    <string name="instrument_maraca">Maraca</string>
+    <string name="instrument_cascabel">Cascabel</string>
+    <string name="instrument_chucho">Chucho</string>
+    <string name="instrument_sonajero">Sonajero Navideño</string>
+    <string name="subtitle_pandereta">Latas festivas</string>
+    <string name="subtitle_maraca">Semillas finas</string>
+    <string name="subtitle_cascabel">Brillo metálico</string>
+    <string name="subtitle_chucho">Guadua tradicional</string>
+    <string name="subtitle_sonajero">Maraca y cascabel</string>
+    <string name="cd_instrument_canvas">Instrumento %1$s. Toca o sacude para sonar</string>
+    <string name="cd_page_indicator">Instrumento %1$d de %2$d: %3$s</string>
+    <string name="hint_gesture">Sacude o toca</string>
+</resources>

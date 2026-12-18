@@ -1,0 +1,6 @@
+{
+  "name": "Sonaja",
+  "description": "Minimalist procedural Christmas percussion instrument app with real-time DSP audio synthesis, shake detection, and reactive festive particle visuals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
