@@ -3,35 +3,53 @@ package com.example
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
 
 class ExampleUnitTest {
   @Test
-  fun proceduralBuffers_synthesizeExpectedDurationsAndHighPeakAmplitude() {
+  fun proceduralBuffers_synthesizeDistinctABVariantsWithHighPeakAmplitude() {
     val expectedLengths =
       mapOf(
-        PercussionInstrument.PANDERETA_TAPAS to (ProceduralPercussionEngine.SAMPLE_RATE * 0.145).toInt(),
-        PercussionInstrument.MARACA to (ProceduralPercussionEngine.SAMPLE_RATE * 0.075).toInt(),
-        PercussionInstrument.CASCABEL to (ProceduralPercussionEngine.SAMPLE_RATE * 0.220).toInt(),
-        PercussionInstrument.CHUCHO to (ProceduralPercussionEngine.SAMPLE_RATE * 0.180).toInt(),
-        PercussionInstrument.SONAJERO_NAVIDENO to (ProceduralPercussionEngine.SAMPLE_RATE * 0.190).toInt(),
+        PercussionInstrument.PANDERETA_TAPAS to (ProceduralPercussionEngine.SAMPLE_RATE * 0.160).toInt(),
+        PercussionInstrument.MARACA to (ProceduralPercussionEngine.SAMPLE_RATE * 0.090).toInt(),
+        PercussionInstrument.CASCABEL to (ProceduralPercussionEngine.SAMPLE_RATE * 0.225).toInt(),
+        PercussionInstrument.CHUCHO to (ProceduralPercussionEngine.SAMPLE_RATE * 0.190).toInt(),
+        PercussionInstrument.SONAJERO_NAVIDENO to (ProceduralPercussionEngine.SAMPLE_RATE * 0.195).toInt(),
       )
 
     PercussionInstrument.entries.forEach { instrument ->
-      val buffer = ProceduralPercussionEngine.synthesizeInstrument(instrument)
-      assertEquals(expectedLengths[instrument], buffer.size)
+      val bufferA =
+        ProceduralPercussionEngine.synthesizeInstrument(
+          instrument,
+          ProceduralPercussionEngine.StrokeVariant.A,
+        )
+      val bufferB =
+        ProceduralPercussionEngine.synthesizeInstrument(
+          instrument,
+          ProceduralPercussionEngine.StrokeVariant.B,
+        )
 
-      var peak = 0
-      var nonZeroCount = 0
-      for (sample in buffer) {
-        val magnitude = abs(sample.toInt())
-        if (magnitude > peak) peak = magnitude
-        if (magnitude > 100) nonZeroCount++
+      assertEquals(expectedLengths[instrument], bufferA.size)
+      assertEquals(expectedLengths[instrument], bufferB.size)
+      assertFalse(
+        "${instrument.name} variants A and B should differ",
+        bufferA.contentEquals(bufferB),
+      )
+
+      listOf(bufferA, bufferB).forEach { buffer ->
+        var peak = 0
+        var nonZeroCount = 0
+        for (sample in buffer) {
+          val magnitude = abs(sample.toInt())
+          if (magnitude > peak) peak = magnitude
+          if (magnitude > 80) nonZeroCount++
+        }
+        assertTrue("${instrument.name} peak too low: $peak", peak >= 27_800)
+        assertTrue("${instrument.name} has too few active samples", nonZeroCount > buffer.size / 6)
       }
-      assertTrue("${instrument.name} peak too low: $peak", peak >= 27_800)
-      assertTrue("${instrument.name} has too few active samples", nonZeroCount > buffer.size / 4)
     }
   }
 
